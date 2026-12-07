@@ -1,0 +1,70 @@
+/*
+ * Copyright (c) 2026 Andes Technology Corporation
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+#include <zephyr/dt-bindings/pinctrl/b91-pinctrl.h>
+
+&pinctrl {
+	/* Set pad-mul-sel register value.
+	 * Note: Pins functions below (pinmux = <...>) depend on this value.
+	 */
+	pad-mul-sel = <3>;
+
+	/* UART1: TX(PC6), RX(PC7) */
+
+	uart1_tx_pc6_default: uart1_tx_pc6_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_C, B91_PIN_6, B91_FUNC_C)>;
+	};
+
+	uart1_rx_pc7_default: uart1_rx_pc7_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_C, B91_PIN_7, B91_FUNC_C)>;
+	};
+
+	/* I2C: SCL(PC1), SDA(PC2) */
+
+	i2c_scl_pc1_default: i2c_scl_pc1_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_C, B91_PIN_1, B91_FUNC_A)>;
+	};
+
+	i2c_sda_pc2_default: i2c_sda_pc2_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_C, B91_PIN_2, B91_FUNC_A)>;
+	};
+
+	/* HSPI: CLK(PA2), MISO(PA3), MOSI(PA4) */
+
+	hspi_clk_pa2_default: hspi_clk_pa2_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_A, B91_PIN_2, B91_FUNC_C)>;
+	};
+
+	hspi_miso_pa3_default: hspi_miso_pa3_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_A, B91_PIN_3, B91_FUNC_C)>;
+	};
+
+	hspi_mosi_pa4_default: hspi_mosi_pa4_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_A, B91_PIN_4, B91_FUNC_C)>;
+	};
+
+	/* PWM: channel 0-4 */
+
+	pwm_ch0_pe3_default: pwm_ch0_pe3_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_E, B91_PIN_3, B91_FUNC_C)>;
+	};
+
+	pwm_ch1_pe1_default: pwm_ch1_pe1_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_E, B91_PIN_1, B91_FUNC_C)>;
+	};
+
+	pwm_ch2_pe2_default: pwm_ch2_pe2_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_E, B91_PIN_2, B91_FUNC_C)>;
+	};
+
+	pwm_ch3_pe0_default: pwm_ch3_pe0_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_E, B91_PIN_0, B91_FUNC_C)>;
+	};
+
+	pwm_ch4_pd7_default: pwm_ch4_pd7_default {
+		pinmux = <B91_PINMUX_SET(B91_PORT_D, B91_PIN_7, B91_FUNC_B)>;
+	};
+};

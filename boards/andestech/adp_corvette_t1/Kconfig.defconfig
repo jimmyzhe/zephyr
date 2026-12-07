@@ -1,0 +1,19 @@
+# Copyright (c) 2026 Andes Technology Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+if BOARD_ADP_CORVETTE_T1
+
+config SOC_FLASH_TELINK_B91
+	default y if FLASH
+
+# Workaround for not being able to have commas in macro arguments
+DT_CHOSEN_Z_CODE_PARTITION := zephyr,code-partition
+
+config FLASH_LOAD_OFFSET
+	default $(dt_chosen_reg_addr_hex,$(DT_CHOSEN_Z_CODE_PARTITION)) if USE_DT_CODE_PARTITION
+
+# The flash page size is 256 bytes.
+config IMG_BLOCK_BUF_SIZE
+	default 256 if MCUBOOT_IMG_MANAGER
+
+endif # BOARD_ADP_CORVETTE_T1

@@ -1,0 +1,5 @@
+# Copyright (c) 2026 Andes Technology Corporation
+# SPDX-License-Identifier: Apache-2.0
+
+config BOARD_ADP_CORVETTE_T1
+	select SOC_TLSR9518

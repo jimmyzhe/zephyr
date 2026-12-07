@@ -1,0 +1,21 @@
+identifier: adp_corvette_t1
+name: ADP-Corvette-T1
+type: mcu
+arch: riscv
+toolchain:
+  - zephyr
+  - cross-compile
+ram: 128
+flash: 4096
+supported:
+  - adc
+  - arduino_gpio
+  - arduino_i2c
+  - arduino_serial
+  - arduino_spi
+  - gpio
+  - i2c
+  - netif:openthread
+  - pwm
+  - spi
+vendor: andestech

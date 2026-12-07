@@ -1,0 +1,206 @@
+/*
+ * Copyright (c) 2026 Andes Technology Corporation
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+/dts-v1/;
+
+#include <freq.h>
+#include <zephyr/dt-bindings/gpio/gpio.h>
+#include <zephyr/dt-bindings/i2c/i2c.h>
+#include <telink/telink_b91.dtsi>
+#include "adp_corvette_t1-pinctrl.dtsi"
+
+/ {
+	model = "Andes ADP-Corvette-T1";
+	compatible = "andestech,adp-corvette-t1";
+
+	aliases {
+		pwm-0 = &pwm0;
+	};
+
+	arduino_header: connector {
+		compatible = "arduino-header-r3";
+		#gpio-cells = <2>;
+		gpio-map-mask = <0xffffffff 0xffffffc0>;
+		gpio-map-pass-thru = <0 0x3f>;
+		gpio-map = <0 0 &gpiob 0 0>,	/* A0 */
+			   <1 0 &gpiob 1 0>,	/* A1 */
+			   <2 0 &gpiob 4 0>,	/* A2 */
+			   <3 0 &gpiob 5 0>,	/* A3 */
+			   <4 0 &gpiob 3 0>,	/* A4 */
+			   <5 0 &gpiob 2 0>,	/* A5 */
+			   <6 0 &gpioc 7 0>,	/* D0 */
+			   <7 0 &gpioc 6 0>,	/* D1 */
+			   <8 0 &gpioe 3 0>,	/* D2 */
+			   <9 0 &gpioe 1 0>,	/* D3 */
+			   <10 0 &gpioe 2 0>,	/* D4 */
+			   <11 0 &gpioe 0 0>,	/* D5 */
+			   <12 0 &gpiod 7 0>,	/* D6 */
+			   <13 0 &gpiod 5 0>,	/* D7 */
+			   <14 0 &gpioc 3 0>,	/* D8 */
+			   <15 0 &gpioc 4 0>,	/* D9 */
+			   <16 0 &gpioa 1 0>,	/* D10 */
+			   <17 0 &gpioa 4 0>,	/* D11 */
+			   <18 0 &gpioa 3 0>,	/* D12 */
+			   <19 0 &gpioa 2 0>,	/* D13 */
+			   <20 0 &gpioc 2 0>,	/* D14 */
+			   <21 0 &gpioc 1 0>;	/* D15 */
+	};
+
+	chosen {
+		zephyr,console = &uart1;
+		zephyr,shell-uart = &uart1;
+		zephyr,sram = &ram_dlm;
+		zephyr,flash = &flash;
+		zephyr,flash-controller = &flash_mspi;
+		zephyr,entropy = &trng0;
+		zephyr,code-partition = &slot0_partition;
+		zephyr,ieee802154 = &ieee802154;
+	};
+};
+
+&cpu0 {
+	clock-frequency = <48000000>;
+};
+
+&ram_ilm {
+	reg = <0x00000000 0x00020000>;
+};
+
+&ram_dlm {
+	reg = <0x00080000 0x00020000>;
+};
+
+&flash {
+	#address-cells = <1>;
+	#size-cells = <1>;
+	reg = <0x20000000 0x400000>;
+	erase-block-size = <4096>;
+	ranges = <0x0 0x20000000 0x400000>;
+
+	partitions {
+		#address-cells = <1>;
+		#size-cells = <1>;
+		ranges;
+
+		boot_partition: partition@0 {
+			compatible = "zephyr,mapped-partition";
+			label = "mcuboot";
+			reg = <0x00000000 0x10000>;
+		};
+
+		slot0_partition: partition@10000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-0";
+			reg = <0x10000 0x1e0000>;
+		};
+
+		slot1_partition: partition@1f0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-1";
+			reg = <0x1f0000 0x1e0000>;
+		};
+
+		scratch_partition: partition@3d0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "image-scratch";
+			reg = <0x3d0000 0x10000>;
+		};
+
+		storage_partition: partition@3e0000 {
+			compatible = "zephyr,mapped-partition";
+			label = "storage";
+			reg = <0x3e0000 0x1f000>;
+			/* region <0x3ff000 0x1000> is reserved for Telink B91 SDK's data */
+		};
+	};
+};
+
+&gpioa {
+	status = "okay";
+};
+
+&gpiob {
+	status = "okay";
+
+	vdd-env-hog {
+		gpio-hog;
+		gpios = <6 GPIO_ACTIVE_HIGH>;
+		output-high;
+	};
+};
+
+&gpioc {
+	interrupts = <25 1>;
+	status = "okay";
+};
+
+&gpiod {
+	interrupts = <26 1>;
+	status = "okay";
+};
+
+&gpioe {
+	interrupts = <27 1>;
+	status = "okay";
+};
+
+&uart1 {
+	status = "okay";
+	current-speed = <115200>;
+	pinctrl-0 = <&uart1_tx_pc6_default &uart1_rx_pc7_default>;
+	pinctrl-names = "default";
+};
+
+&trng0 {
+	status = "okay";
+};
+
+&ieee802154 {
+	status = "okay";
+};
+
+&i2c {
+	clock-frequency = <I2C_BITRATE_FAST>;
+	pinctrl-0 = <&i2c_scl_pc1_default &i2c_sda_pc2_default>;
+	pinctrl-names = "default";
+	status = "okay";
+
+	apds9960: apds9960@39 {
+		compatible = "avago,apds9960";
+		reg = <0x39>;
+		int-gpios = <&gpiod 2 (GPIO_ACTIVE_LOW | GPIO_PULL_UP)>;
+	};
+
+	lps22hb: lps22hb@5c {
+		compatible = "st,lps22hb-press";
+		reg = <0x5c>;
+	};
+};
+
+&hspi {
+	cs0-pin = "HSPI_CSN_PA1";
+	pinctrl-0 = <&hspi_clk_pa2_default &hspi_miso_pa3_default &hspi_mosi_pa4_default>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&pwm0 {
+	clock-frequency = <93750>;
+	pinctrl-0 = <&pwm_ch0_pe3_default &pwm_ch1_pe1_default &pwm_ch2_pe2_default
+		     &pwm_ch3_pe0_default &pwm_ch4_pd7_default>;
+	pinctrl-names = "default";
+	status = "okay";
+};
+
+&adc {
+	vref-internal-mv = <1200>;
+	sample-freq = <DT_FREQ_K(96)>;
+	status = "okay";
+};
+
+arduino_serial: &uart1 {};
+arduino_i2c: &i2c {};
+arduino_spi: &hspi {};

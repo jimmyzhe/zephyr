@@ -1,0 +1,6 @@
+board:
+  name: adp_corvette_t1
+  full_name: ADP-Corvette-T1
+  vendor: andestech
+  socs:
+    - name: tlsr9518
