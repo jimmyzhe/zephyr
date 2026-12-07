@@ -7,7 +7,7 @@ config RISCV_SOC_INTERRUPT_INIT
 	default y
 
 config NUM_IRQS
-	default 64
+	default 76
 
 config XIP
 	default n
@@ -21,8 +21,14 @@ config IDLE_STACK_SIZE
 config TEST_EXTRA_STACK_SIZE
 	default 1024
 
+config 2ND_LVL_ISR_TBL_OFFSET
+	default 12
+
 config 2ND_LVL_INTR_00_OFFSET
 	default 11
+
+config MAX_IRQ_PER_AGGREGATOR
+	default 64
 
 config HAS_FLASH_LOAD_OFFSET
 	default y if BOOTLOADER_MCUBOOT
