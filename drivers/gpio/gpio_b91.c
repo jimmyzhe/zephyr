@@ -10,7 +10,6 @@
 #include <zephyr/drivers/gpio.h>
 #include <zephyr/irq.h>
 #include <zephyr/drivers/gpio/gpio_utils.h>
-#include <zephyr/drivers/interrupt_controller/riscv_plic.h>
 
 
 /* Driver dts compatibility: telink,b91_gpio */
@@ -21,10 +20,10 @@
 				 ((const struct gpio_b91_config *)dev->config)->gpio_base)
 
 /* Get GPIO IRQ number defined in dts */
-#define GET_IRQ_NUM(dev)        (((const struct gpio_b91_config *)dev->config)->irq_num)
+#define GET_IRQN(dev)           (((const struct gpio_b91_config *)dev->config)->irq_num)
 
-/* Get GPIO IRQ priority defined in dts */
-#define GET_IRQ_PRIORITY(dev)   (((const struct gpio_b91_config *)dev->config)->irq_priority)
+/* Get GPIO PLIC source number */
+#define GET_IRQ_NUM(dev)        irq_from_level_2(GET_IRQN(dev))
 
 /* Get GPIO port number: port A - 0, port B - 1, ..., port F - 5  */
 #define GET_PORT_NUM(gpio)      ((uint8_t)(((uint32_t)gpio - DT_REG_ADDR(DT_NODELABEL(gpioa))) / \
@@ -80,7 +79,6 @@ struct gpio_b91_config {
 	struct gpio_driver_config common;
 	uint32_t gpio_base;
 	uint32_t irq_num;
-	uint8_t irq_priority;
 	void (*pirq_connect)(void);
 };
 
@@ -165,7 +163,6 @@ void gpio_b91_irq_set(const struct device *dev, gpio_pin_t pin,
 	uint8_t irq_lvl = 0;
 	uint8_t irq_mask = 0;
 	uint8_t irq_num = GET_IRQ_NUM(dev);
-	uint8_t irq_prioriy = GET_IRQ_PRIORITY(dev);
 	volatile struct gpio_b91_t *gpio = GET_GPIO(dev);
 
 	/* Get level and mask based on IRQ number */
@@ -212,9 +209,8 @@ void gpio_b91_irq_set(const struct device *dev, gpio_pin_t pin,
 	/* Enable peripheral interrupt */
 	gpiob_b91_irq_en_set(dev, pin);
 
-	/* Enable PLIC interrupt */
-	riscv_plic_irq_enable(irq_num);
-	riscv_plic_set_priority(irq_num, irq_prioriy);
+	/* Enable IRQ */
+	irq_enable(GET_IRQN(dev));
 }
 
 /* Set pin's pull-up/down resistor */
@@ -544,7 +540,6 @@ static void gpio_b91_irq_connect_4(void)
 		.common = GPIO_COMMON_CONFIG_FROM_DT_INST(n),		    \
 		.gpio_base = DT_INST_REG_ADDR(n),			    \
 		.irq_num = DT_INST_IRQN(n),				    \
-		.irq_priority = DT_INST_IRQ(n, priority),		    \
 		.pirq_connect = gpio_b91_irq_connect_##n		    \
 	};								    \
 	static struct gpio_b91_data gpio_b91_data_##n;			    \
