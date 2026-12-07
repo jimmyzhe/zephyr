@@ -22,6 +22,8 @@
 #define SECTOR_SIZE            (0x1000u)
 #define SECTOR_PAGES           (SECTOR_SIZE / PAGE_SIZE)
 
+#define ERASE_BLOCK_SIZE       DT_PROP_OR(DT_INST(0, soc_nv_flash), erase_block_size, PAGE_SIZE)
+
 
 /* driver data structure */
 struct flash_b91_data {
@@ -77,8 +79,8 @@ static int flash_b91_erase(const struct device *dev, off_t offset, size_t len)
 		return -EINVAL;
 	}
 
-	/* erase can be done only by pages */
-	if (((offset % PAGE_SIZE) != 0) || ((len % PAGE_SIZE) != 0)) {
+	/* erase can be done only by erase blocks */
+	if (((offset % ERASE_BLOCK_SIZE) != 0) || ((len % ERASE_BLOCK_SIZE) != 0)) {
 		return -EINVAL;
 	}
 
@@ -205,8 +207,8 @@ flash_b91_get_parameters(const struct device *dev)
 /* API implementation: page_layout */
 #if defined(CONFIG_FLASH_PAGE_LAYOUT)
 static const struct flash_pages_layout dev_layout = {
-	.pages_count = FLASH_SIZE / PAGE_SIZE,
-	.pages_size = PAGE_SIZE,
+	.pages_count = FLASH_SIZE / ERASE_BLOCK_SIZE,
+	.pages_size = ERASE_BLOCK_SIZE,
 };
 
 static void flash_b91_pages_layout(const struct device *dev,
