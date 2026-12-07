@@ -65,6 +65,7 @@ class AndesIcemanBinaryRunner(ZephyrBinaryRunner):
         iceman=DEFAULT_ICEMAN,
         spi_burn=DEFAULT_SPI_BURN,
         reset_mtime=False,
+        reset_vector=True,
         dev_id=None,
         erase=False,
         load=True,
@@ -79,6 +80,7 @@ class AndesIcemanBinaryRunner(ZephyrBinaryRunner):
         self.iceman = iceman
         self.spi_burn = spi_burn
         self.reset_mtime = reset_mtime
+        self.reset_vector = reset_vector
         self.dev_id = dev_id
         self.erase = bool(erase)
         self.load = load
@@ -153,6 +155,13 @@ class AndesIcemanBinaryRunner(ZephyrBinaryRunner):
             help=f'path to SPI_burn, defaults to {DEFAULT_SPI_BURN}',
         )
         parser.add_argument(
+            '--no-reset-vector',
+            dest='reset_vector',
+            action='store_false',
+            help='do not program the reset vector with SPI_burn, for targets '
+            'that boot from a fixed address and burners without --reset-vector',
+        )
+        parser.add_argument(
             '--reset-mtime',
             action='store_true',
             help='reset the mtime counter to 0 before running the image, '
@@ -192,6 +201,7 @@ class AndesIcemanBinaryRunner(ZephyrBinaryRunner):
             iceman=args.iceman,
             spi_burn=args.spi_burn,
             reset_mtime=args.reset_mtime,
+            reset_vector=args.reset_vector,
             dev_id=args.dev_id,
             erase=args.erase,
             load=args.load,
@@ -415,10 +425,11 @@ class AndesIcemanBinaryRunner(ZephyrBinaryRunner):
         burn_cmd += ['--addr', f'{hex(image_offset)}']
 
         # Reset vector used after the target reset
-        reset_vector = (
-            self.get_flash_base_address() + image_offset + self.flash_layout.rom_start_offset
-        )
-        burn_cmd += ['--reset-vector', f'{hex(reset_vector)}']
+        if self.reset_vector:
+            reset_vector = (
+                self.get_flash_base_address() + image_offset + self.flash_layout.rom_start_offset
+            )
+            burn_cmd += ['--reset-vector', f'{hex(reset_vector)}']
 
         if self.erase:
             burn_cmd += ['--erase-all']
